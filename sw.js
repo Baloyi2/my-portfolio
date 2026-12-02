@@ -2,7 +2,7 @@
 // It always tries the network first, so visitors see the latest version whenever they are online,
 // and falls back to the saved copy when they are offline.
 
-const CACHE = "baloyi-portfolio-v3";
+const CACHE = "baloyi-portfolio-v4";
 const PRECACHE = [
   "./",
   "index.html",
@@ -21,7 +21,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(PRECACHE))
+      .then((cache) => cache.addAll(PRECACHE.map((url) => new Request(url, { cache: "reload" }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -43,7 +43,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   event.respondWith(
-    fetch(request)
+    fetch(request, { cache: "no-cache" })
       .then((response) => {
         if (response.ok && response.type === "basic") {
           const copy = response.clone();
